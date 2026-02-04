@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tipos de Tarjetas de Adquisición de Datos | CUValles</title>
+    <style>
+        /* --- ESTILOS VISUALES (CUValles Theme) --- */
+        :root {
+            --cuv-blue: #002d72;
+            /* Azul UdeG */
+            --cuv-gold: #eebf3b;
+            /* Oro UdeG */
+            --cuv-red: #c8102e;
+            /* Rojo UdeG */
+            --bg-light: #f4f6f9;
+            --text-dark: #333;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding-bottom: 50px;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--cuv-blue) 0%, #001f4d 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-img {
+            width: 100px;
+            /* Adjust size as needed */
+            height: auto;
+            background: white;
+            padding: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--cuv-gold);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: var(--cuv-gold);
+            font-weight: normal;
+        }
+
+        .student-info {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* GRID DE TARJETAS */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 3rem 0 2rem;
+            font-size: 1.8rem;
+            color: var(--cuv-blue);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--cuv-gold);
+            margin: 10px auto 0;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-top: 5px solid var(--cuv-blue);
+        }
+
+        /* Colores específicos por tarjeta para variedad */
+        .card[data-id="arduino"] {
+            border-top-color: #00979d;
+        }
+
+        .card[data-id="raspberry"] {
+            border-top-color: #c51a4a;
+        }
+
+        .card[data-id="stm32"] {
+            border-top-color: #03234b;
+        }
+
+        .card[data-id="esp32"] {
+            border-top-color: #333;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-img-wrap {
+            height: 180px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f8f8;
+            padding: 0px;
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* Mostrar imagen completa */
+            object-fit: cover;
+            /* Estilo 'cover' para llenar, puedes cambiar a 'contain' */
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--cuv-blue);
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .card-chip {
+            font-size: 0.85rem;
+            color: #666;
+            background: #eee;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #444;
+        }
+
+        /* TABLA COMPARATIVA */
+        .table-responsive {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--cuv-blue);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background-color: #f1f7ff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            animation: zoomIn 0.3s;
+            position: relative;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: var(--cuv-blue);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            color: #333;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-link {
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
+            background: var(--cuv-gold);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-link:hover {
+            background: #d4a017;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <img src="assets/logo.png" alt="Logo UdeG" class="logo-img">
+            <div>
+                <h1>Tipos de Tarjetas de Adquisición de Datos</h1>
+                <h2>Centro Universitario de los Valles</h2>
+                <div class="student-info">
+                    Materia: <strong>Adquisición de Datos</strong><br>
+                    Profesor: <strong>Julio Cesar Rodriguez Cerda</strong><br>
+                    Alumno: <strong>Josue Ulises Moron Pasillas</strong>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- SECCIÓN 1: TARJETAS (Click para Modal) -->
+        <h2 class="section-title">Plataformas de Desarrollo</h2>
+        <div class="cards-grid" id="cards-container">
+            <!-- Injected by JS -->
+        </div>
+
+        <!-- SECCIÓN 2: TABLA COMPARATIVA -->
+        <h2 class="section-title">Tabla Comparativa</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarjeta</th>
+                        <th>Microprocesador</th>
+                        <th>Arquitectura</th>
+                        <th>Velocidad</th>
+                        <th>Conectividad</th>
+                        <th>Aplicación Ideal</th>
+                    </tr>
+                </thead>
+                <tbody id="comparison-table">
+                    <!-- Injected by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE -->
+    <div class="modal" id="info-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Titulo</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img src="" id="modal-img" class="modal-img">
+                <p id="modal-desc" style="white-space: pre-line;"></p>
+                <div style="margin-top: 15px; font-weight: bold;">Especificaciones Clave:</div>
+                <ul id="modal-specs" style="margin: 10px 0 20px 20px; color: #555;"></ul>
+                <a href="#" id="modal-link" target="_blank" class="btn-link">Ver Ficha Técnica Oficial</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Josue Ulises Moron Pasillas - Ingeniería en Instrumentación Electrónica y Nanosensores</p>
+    </footer>
+
+    <script>
+        // --- DATOS (JSON INTERNO) ---
+        const DATA = [
+            {
+                id: 'stm32',
+                name: 'STM32',
+                image: 'assets/stm32.jpg',
+                processor: 'ARM Cortex-M (Various)',
+                architecture: '32-bit RISC',
+                speed: '48 MHz - 480 MHz',
+                connectivity: 'USB, CAN, SPI, I2C (Variable)',
+                desc: 'Los microcontroladores STM32 de STMicroelectronics se basan en el núcleo ARM Cortex-M de 32 bits estándar de la industria. Ofrecen un alto rendimiento, capacidades en tiempo real y procesamiento de señal digital.',
+                specs: [
+                    'Nucleo: ARM Cortex-M0/M3/M4/M7',
+                    'Flash: Variable (32KB a 2MB)',
+                    'ADC de alta precisión (12-16 bits)',
+                    'Soporte amplio para RTOS'
+                ],
+                link: 'https://www.st.com/en/microcontrollers-microprocessors/stm32-32-bit-arm-cortex-mcus.html',
+                idealFor: 'Control industrial, Robótica avanzada, Procesamiento de señales.'
+            },
+            {
+                id: 'raspberry',
+                name: 'Raspberry Pi 4',
+                image: 'assets/raspberry_pi.png',
+                processor: 'Broadcom BCM2711',
+                architecture: '64-bit Quad-Core ARM-A72',
+                speed: '1.5 GHz - 1.8 GHz',
+                connectivity: 'WiFi Dual Band, BT 5.0, Gigabit Ethernet',
+                desc: 'No es solo un microcontrolador, es una computadora completa (SBC). Ejecuta sistemas operativos como Linux. La versión Pico es su contraparte microcontrolador (RP2040). La Pi 4 es ideal para procesamiento pesado.',
+                specs: [
+                    'RAM: 2GB, 4GB, o 8GB LPDDR4',
+                    'Salida: Doble micro-HDMI (4K)',
+                    'GPIO: 40 pines estándar',
+                    'SO: Raspberry Pi OS (Linux)'
+                ],
+                link: 'https://www.raspberrypi.com/products/',
+                idealFor: 'Servidores, Visión Artificial, IoT Gateway, Educación.'
+            },
+            {
+                id: 'arduino',
+                name: 'Arduino R4 WiFi',
+                image: 'assets/arduino_r4.jpg',
+                processor: 'Renesas RA4M1',
+                architecture: '32-bit ARM Cortex-M4',
+                speed: '48 MHz',
+                connectivity: 'ESP32-S3 Co-processor (WiFi/BLE)',
+                desc: 'La evolución del clásico UNO. Ahora con 32 bits, más memoria y una matriz LED integrada de 12x8. Combina la facilidad de Arduino con conectividad moderna.',
+                specs: [
+                    'Matriz LED 12x8 Integrada',
+                    'Voltaje I/O: 5V (Compatible con shields viejos)',
+                    'SRAM: 32 kB / Flash: 256 kB',
+                    'Conector USB-C'
+                ],
+                link: 'https://docs.arduino.cc/hardware/uno-r4-wifi/',
+                idealFor: 'Prototipado rápido, IoT Educativo, Makers.'
+            },
+            {
+                id: 'esp32',
+                name: 'ESP32',
+                image: 'assets/esp32.jpg',
+                processor: 'Xtensa LX6',
+                architecture: '32-bit Dual-Core',
+                speed: '160 MHz - 240 MHz',
+                connectivity: 'WiFi 802.11 b/g/n + Bluetooth 4.2/BLE',
+                desc: 'El rey del IoT económico. Un SoC de bajo costo y bajo consumo con Wi-Fi y Bluetooth de modo dual integrados. Muy popular por su equilibrio potencia/precio.',
+                specs: [
+                    'Doble Núcleo (mayoría de modelos)',
+                    'Sensores táctiles capacitivos',
+                    'Modos de bajo consumo (Deep Sleep)',
+                    'Criptografía por hardware'
+                ],
+                link: 'https://www.espressif.com/en/products/socs/esp32',
+                idealFor: 'Sensores remotos, Domótica, Wearables, Streaming de audio.'
+            }
+        ];
+
+        // --- RENDERIZADO AL INICIO ---
+        const cardsContainer = document.getElementById('cards-container');
+        const tableBody = document.getElementById('comparison-table');
+
+        DATA.forEach(board => {
+            // 1. Crear Tarjeta
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.id = board.id;
+            card.onclick = () => openModal(board);
+
+            card.innerHTML = `
+                <div class="card-img-wrap">
+                    <img src="${board.image}" alt="${board.name}">
+                </div>
+                <div class="card-body">
+                    <span class="card-chip">${board.processor}</span>
+                    <h3 class="card-title">${board.name}</h3>
+                    <p class="card-desc">${board.desc.substring(0, 90)}...</p>
+                </div>
+            `;
+            cardsContainer.appendChild(card);
+
+            // 2. Crear Fila de Tabla
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td style="font-weight:bold; color:var(--cuv-blue);">${board.name}</td>
+                <td>${board.processor}</td>
+                <td>${board.architecture}</td>
+                <td>${board.speed}</td>
+                <td>${board.connectivity}</td>
+                <td><span style="background:#e6f4ea; color:#1e8e3e; padding:3px 8px; border-radius:10px; font-size:0.85rem;">${board.idealFor}</span></td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // --- LÓGICA DEL MODAL ---
+        const modal = document.getElementById('info-modal');
+        const mTitle = document.getElementById('modal-title');
+        const mImg = document.getElementById('modal-img');
+        const mDesc = document.getElementById('modal-desc');
+        const mSpecs = document.getElementById('modal-specs');
+        const mLink = document.getElementById('modal-link');
+
+        function openModal(board) {
+            mTitle.textContent = board.name;
+            mImg.src = board.image;
+            mDesc.textContent = board.desc;
+            mLink.href = board.link;
+
+            mSpecs.innerHTML = '';
+            board.specs.forEach(spec => {
+                const li = document.createElement('li');
+                li.textContent = spec;
+                mSpecs.appendChild(li);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Cerrar si clic afuera
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+    </script>
+</body>
+
+</html>
